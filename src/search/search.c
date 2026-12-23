@@ -22,7 +22,6 @@ bool volatile skip_time_checks = false;
 extern hash_table_t htbl;
 extern move_t killer1[MAX_PLY];
 extern move_t killer2[MAX_PLY];
-extern int32_t history_scores[2][64][64];
 extern uint32_t volatile hash_age;
 
 
@@ -54,9 +53,6 @@ int32_t search(position_t *pos, move_line_t *parent_pv, int32_t depth, int32_t a
     /* initialize the killer move arrays */
     memset(killer1, 0, sizeof(move_t) * MAX_PLY);
     memset(killer2, 0, sizeof(move_t) * MAX_PLY);
-
-    /* initialize the history scores */
-    memset(history_scores, 0, sizeof(int32_t) * 2 * 64 * 64);
 
     bool player_in_check = in_check(pos, pos->player);
 
@@ -175,9 +171,11 @@ static int32_t search_helper(position_t *pos, move_line_t *parent_pv, bool first
     undo_t *uptr = undo_stack + pos->move_counter;
     
     bool can_futility_prune = !incheck && depth < 3 && beta < (CHECKMATE-500);
-    /* TODO: list of quiet moves */
-
     int32_t mat = can_futility_prune ? eval(pos, true, false) : 0;
+
+    /* list of quiet moves searched */
+    move_t quiet_moves_searched[MAX_MOVES_PER_PLY];
+    int32_t num_quiet_moves_searched = 0;
 
     while (next(pos, &mp, &mo_dto)){
         assert(get_move_score(*mp)==0);
@@ -258,14 +256,18 @@ static int32_t search_helper(position_t *pos, move_line_t *parent_pv, bool first
             if (!is_capture(*mp) && !get_promopiece(*mp)) {
                 add_killer(*mp, ply);
                 add_history_cutoff(pos->player, get_from_sq(*mp), get_to_sq(*mp), depth);
-                /* TODO: penalize other quiet moves that were searched in this position */
+                /* penalize other quiet moves that were searched in this position */
+                for (int i=0; i<num_quiet_moves_searched; i++) {
+                    move_t quiet_mv = quiet_moves_searched[i];
+                    add_history_non_cutoff(pos->player, get_from_sq(quiet_mv), get_to_sq(quiet_mv), -depth);
+                }
             }
             return score;
         }
 
         /* if this is a quiet move, add it to the list */
         if (!is_capture(*mp) && !get_promopiece(*mp)) {
-            /* TODO */
+            quiet_moves_searched[num_quiet_moves_searched++] = *mp;
         }
 
         /* if this move improves alpha, we should back it up */
