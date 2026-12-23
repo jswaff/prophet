@@ -68,6 +68,47 @@ typedef struct {
 
 
 /**
+ * @brief Clear the history scores for all colors and squares.
+ */
+void clear_history_scores(void);
+
+
+/**
+ * @brief Get the history score for a move.
+ *
+ * @param color         the color of the player making the move
+ * @param from_sq       the square the piece moved from
+ * @param to_sq         the square the piece moved to
+ *
+ * @return the history score
+ */
+int32_t get_history_score(int32_t color, square_t from_sq, square_t to_sq);
+
+
+/**
+ * @brief Add a history score for a move that caused a cutoff.
+ * 
+ * @param color         the color of the player making the move
+ * @param from_sq       the square the piece moved from
+ * @param to_sq         the square the piece moved to
+ * @param depth         the depth of the search when the cutoff occurred
+ */
+void add_history_cutoff(int32_t color, square_t from_sq, square_t to_sq, int32_t depth);
+
+
+
+/**
+ * @brief Add a history score for a move that did not cause a cutoff.
+ *
+ * @param color         the color of the player making the move
+ * @param from_sq       the square the piece moved from
+ * @param to_sq         the square the piece moved to
+ * @param depth         the depth of the search when the cutoff did not occur
+ */
+void add_history_non_cutoff(int32_t color, square_t from_sq, square_t to_sq, int32_t depth);
+
+
+/**
  * @brief Determine the next move to play.
  *
  * @param pos           the chess position 

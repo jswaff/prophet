@@ -159,6 +159,7 @@ target_sources(${PROJECT_NAME}
         src/position/undo_move.c
         src/position/verify_position.c
         src/search/init_move_ordering.c
+        src/search/history.c
         src/search/iterate.c
         src/search/mvvlva.c
         src/search/next.c
@@ -430,6 +431,7 @@ if(BUILD_TEST_EXECUTABLE)
             test/position/test_remove_piece.cpp
             test/position/test_square.cpp
             test/position/test_undo_move.cpp
+            test/search/test_history.cpp
             test/search/test_iterate.cpp
             test/search/test_mvvlva.cpp
             test/search/test_next.cpp

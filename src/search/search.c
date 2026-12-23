@@ -22,6 +22,7 @@ bool volatile skip_time_checks = false;
 extern hash_table_t htbl;
 extern move_t killer1[MAX_PLY];
 extern move_t killer2[MAX_PLY];
+extern int32_t history_scores[2][64][64];
 extern uint32_t volatile hash_age;
 
 
@@ -53,6 +54,9 @@ int32_t search(position_t *pos, move_line_t *parent_pv, int32_t depth, int32_t a
     /* initialize the killer move arrays */
     memset(killer1, 0, sizeof(move_t) * MAX_PLY);
     memset(killer2, 0, sizeof(move_t) * MAX_PLY);
+
+    /* initialize the history scores */
+    memset(history_scores, 0, sizeof(int32_t) * 2 * 64 * 64);
 
     bool player_in_check = in_check(pos, pos->player);
 
