@@ -175,6 +175,8 @@ static int32_t search_helper(position_t *pos, move_line_t *parent_pv, bool first
     undo_t *uptr = undo_stack + pos->move_counter;
     
     bool can_futility_prune = !incheck && depth < 3 && beta < (CHECKMATE-500);
+    /* TODO: list of quiet moves */
+
     int32_t mat = can_futility_prune ? eval(pos, true, false) : 0;
 
     while (next(pos, &mp, &mo_dto)){
@@ -255,8 +257,15 @@ static int32_t search_helper(position_t *pos, move_line_t *parent_pv, bool first
             store_hash_entry(&htbl, pos->hash_key, build_hash_val(LOWER_BOUND, depth, beta, *mp, hash_age));
             if (!is_capture(*mp) && !get_promopiece(*mp)) {
                 add_killer(*mp, ply);
+                add_history_cutoff(pos->player, get_from_sq(*mp), get_to_sq(*mp), depth);
+                /* TODO: penalize other quiet moves that were searched in this position */
             }
             return score;
+        }
+
+        /* if this is a quiet move, add it to the list */
+        if (!is_capture(*mp) && !get_promopiece(*mp)) {
+            /* TODO */
         }
 
         /* if this move improves alpha, we should back it up */

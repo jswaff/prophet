@@ -8,7 +8,9 @@
 #include <stdint.h>
 
 static move_t* index_best_capture(move_t *start, move_t *end);
+static move_t* index_best_noncapture(move_t *start, move_t *end);
 static void swap_moves(move_t *mv1, move_t *mv2);
+static void swap_history_scores(move_t *mv1, move_t *mv2);
 static move_t* next_nonnull_move(move_t *start, move_t *end);
 
 
@@ -128,19 +130,30 @@ bool next(const position_t *pos, move_t **m, move_order_dto *mo)
                     *mp==mo->killer1 || *mp==mo->killer2)
                 {
                     *mp = 0;
+                } else {
+                    set_move_score(mp, get_history_score(pos->player, get_from_sq(*mp), get_to_sq(*mp)));
                 }
             }
         }
 
         if (mo->next_stage == NONCAPS) {
-            /* play noncaptures as they come */
-            while (mo->current < mo->end) {
+            /* play by order of history score */
+            move_t *bestnoncap = index_best_noncapture(mo->current, mo->end);
+            while (bestnoncap) {
+                assert(*bestnoncap);
+                assert(get_piece(*bestnoncap) != NO_PIECE);
+                assert(get_promopiece(*bestnoncap) == NO_PIECE && get_captured_piece(*bestnoncap) == NO_PIECE);
+
+                /* put the selected move at the top of the list */
+                swap_moves(bestnoncap, mo->current);
+                swap_history_scores(bestnoncap, mo->current);
+
+                /* play the selected move */
                 *m = mo->current;
                 mo->current++;
-                if (**m != 0) {
-                    return true;
-                }
+                return true;
             }
+
             mo->next_stage = INIT_BAD_CAPTURES;
         }
     }
@@ -199,11 +212,39 @@ static move_t* index_best_capture(move_t *start, move_t *end)
 }
 
 
+static move_t* index_best_noncapture(move_t *start, move_t *end)
+{
+    move_t *bestp = 0;
+    int32_t bestscore = -INF;
+
+    for (move_t *mp=start; mp<end; mp++) {
+        if (*mp != 0) {
+            assert(!is_capture(*mp) && get_promopiece(*mp) == NO_PIECE);
+            int32_t score = get_move_score(*mp);
+            if (score > bestscore) {
+                bestp = mp;
+                bestscore = score;
+            }
+        }
+    }
+
+    return bestp;
+}
+
+
 static void swap_moves(move_t *mv1, move_t *mv2)
 {
     move_t tmp_mv = *mv2;
     *mv2 = *mv1;
     *mv1 = tmp_mv;
+}
+
+
+static void swap_history_scores(move_t *mv1, move_t *mv2)
+{
+    int32_t tmp_score = get_move_score(*mv2);
+    set_move_score(mv2, get_move_score(*mv1));
+    set_move_score(mv1, tmp_score);
 }
 
 
