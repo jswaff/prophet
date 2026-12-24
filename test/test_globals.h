@@ -30,6 +30,7 @@ extern hash_table_t phtbl;
 extern neural_network_t neural_network;
 extern move_line_t last_pv;
 
+
 #ifdef __cplusplus
 }
 #endif

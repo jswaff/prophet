@@ -115,6 +115,7 @@ move_line_t iterate(uint32_t *depth, int32_t *score, const iterator_options_t *o
     memset(&last_pv, 0, sizeof(move_line_t));
     *depth = 0;
     hash_age++;
+    clear_history_scores();
 
     /* search using iterative deepening */
     bool stop_iterator = false;
