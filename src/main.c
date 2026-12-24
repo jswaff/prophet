@@ -27,7 +27,7 @@ int main(int argc, char *argv[])
     }
 
     /* welcome message, indicates initialization was successful */
-    plog("Hello!  This is the Prophet Chess Engine, version 5.3-dev.\n\n");
+    plog("Hello!  This is the Prophet Chess Engine, version 5.3.\n\n");
 
     retval = command_loop();
 
