@@ -51,7 +51,7 @@ cmake --build . --config Release
 
 ## How Strong is it?
 
-The June 6, 2026 CCRL Blitz list (https://www.computerchess.org.uk/ccrl/404/) shows Prophet 5.2 to be rated at 2753 (ranked 292).
+The Dec. 25, 2026 CCRL Blitz list (https://www.computerchess.org.uk/ccrl/404/) shows Prophet 5.2 to be rated at 2759 (ranked 354-355).
 
 
 ## Release Notes
