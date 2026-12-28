@@ -68,6 +68,12 @@ typedef struct {
 
 
 /**
+ * @brief Clear the killer moves for all plies.
+ */
+void clear_killers(void);
+
+
+/**
  * @brief Clear the history scores for all colors and squares.
  */
 void clear_history_scores(void);

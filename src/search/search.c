@@ -50,10 +50,6 @@ int32_t search(position_t *pos, move_line_t *parent_pv, int32_t depth, int32_t a
     /* initialize the move line structure */
     memset(parent_pv, 0, sizeof(move_line_t));
 
-    /* initialize the killer move arrays */
-    memset(killer1, 0, sizeof(move_t) * MAX_PLY);
-    memset(killer2, 0, sizeof(move_t) * MAX_PLY);
-
     bool player_in_check = in_check(pos, pos->player);
 
     int32_t score = search_helper(pos, parent_pv, true, 0, depth, alpha, beta, 
@@ -63,6 +59,13 @@ int32_t search(position_t *pos, move_line_t *parent_pv, int32_t depth, int32_t a
     memcpy(&last_pv, parent_pv, sizeof(move_line_t));
 
     return score;
+}
+
+
+void clear_killers(void)
+{
+    memset(killer1, 0, sizeof(move_t) * MAX_PLY);
+    memset(killer2, 0, sizeof(move_t) * MAX_PLY);
 }
 
 
@@ -96,6 +99,12 @@ static int32_t search_helper(position_t *pos, move_line_t *parent_pv, bool first
 
     /* this is an interior node */
     stats->nodes++;
+
+    /* clear the grandchildren's killers so they don't inherit killers from an unrelated subtree */
+    if (ply + 2 < MAX_PLY) {
+        killer1[ply + 2] = NO_MOVE;
+        killer2[ply + 2] = NO_MOVE;
+    }
 
     /* probe the hash table */
     uint64_t hash_val = probe_hash(&htbl, pos->hash_key);
