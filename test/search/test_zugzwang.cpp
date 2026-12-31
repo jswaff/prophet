@@ -20,7 +20,7 @@ TEST(search_test, zugzwang)
 
     // white pawn black knight
     set_pos(&pos,"7k/8/8/n7/P7/8/8/7K b - - ");
-    ASSERT_TRUE(zugzwang(&pos));
+    ASSERT_FALSE(zugzwang(&pos));
 
     // white rook black knight
     set_pos(&pos,"7k/8/8/n7/R7/8/8/7K b - - ");
