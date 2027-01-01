@@ -29,11 +29,13 @@ int32_t nn_eval_from_fen(const char *fen) {
 
 int32_t nn_eval(const position_t *pos, const neural_network_t *nn) {
 
-    /* set layer 1 from accumulators */
+    /* set layer 1 from accumulators.  the player to move always goes first, so the network knows whose turn it is. */
+    const int us = pos->player == WHITE ? 0 : 1;
+    const int them = 1 - us;
     int8_t L1[NN_SIZE_L1 * 2];
     for (int i=0;i<NN_SIZE_L1;i++) {
-        L1[i] = clamp(pos->nnue_accumulator[0][i], 0, THRESHOLD);
-        L1[NN_SIZE_L1 + i] = clamp(pos->nnue_accumulator[1][i], 0, THRESHOLD);
+        L1[i] = clamp(pos->nnue_accumulator[us][i], 0, THRESHOLD);
+        L1[NN_SIZE_L1 + i] = clamp(pos->nnue_accumulator[them][i], 0, THRESHOLD);
     }
 
     /* calculate layer 2 */
@@ -67,13 +69,11 @@ int32_t nn_eval(const position_t *pos, const neural_network_t *nn) {
     compute_layer2_slow(nn, L1, L2);
 #endif /* USE_AVX */
 
-    /* translate to predicted score */
-    float wscore = ((float)L2[0]) / (SCALE * SCALE) * 100; /* to centipawns */
+    /* translate to predicted score, from the perspective of the player to move */
+    float score = ((float)L2[0]) / (SCALE * SCALE) * 100; /* to centipawns */
     float wr = ((float)L2[1]) / (SCALE * SCALE) * 1000; /* win ratio */
 
-    int32_t y_hat = my_round((0.5 * wscore)  + (0.5 * wr));
-
-    return pos->player==WHITE ? y_hat : -y_hat;
+    return my_round((0.5 * score)  + (0.5 * wr));
 }
 
 

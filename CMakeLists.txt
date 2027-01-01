@@ -416,6 +416,7 @@ if(BUILD_TEST_EXECUTABLE)
             test/movegen/test_queen_moves.cpp
             test/movegen/test_rook_moves.cpp
             test/nn/test_load_network.cpp
+            test/nn/test_nn_eval.cpp
             test/position/test_add_piece.cpp
             test/position/test_apply_move.cpp
             test/position/test_draw50.cpp
