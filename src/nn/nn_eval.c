@@ -38,7 +38,8 @@ int32_t nn_eval(const position_t *pos, const neural_network_t *nn) {
         L1[NN_SIZE_L1 + i] = clamp(pos->nnue_accumulator[them][i], 0, THRESHOLD);
     }
 
-    /* calculate layer 2 */
+    /* calculate layer 2.  inputs and weights are both scaled by SCALE, so their products are scaled by SCALE * SCALE.
+     * the biases are only scaled by SCALE, so they must be scaled again to match. */
     int32_t L2[NN_SIZE_L2];
 
 #ifdef USE_AVX
@@ -57,7 +58,7 @@ int32_t nn_eval(const position_t *pos, const neural_network_t *nn) {
         __m128i sum128 = _mm_add_epi32(sum128lo, sum128hi); 
         sum128 = _mm_add_epi32(sum128, _mm_shuffle_epi32(sum128, _MM_PERM_ABCD));
         sum128 = _mm_add_epi32(sum128, _mm_shuffle_epi32(sum128, _MM_PERM_CDAB));
-        L2[i] = _mm_cvtsi128_si32(sum128) + nn->B1[i];
+        L2[i] = _mm_cvtsi128_si32(sum128) + nn->B1[i] * (int32_t)SCALE;
     }
 
 #ifdef DEBUG_AVX
@@ -92,7 +93,7 @@ static int32_t my_round(float val) {
 #if !defined(USE_AVX) || defined(DEBUG_AVX)
 static void compute_layer2_slow(const neural_network_t *nn, const int8_t *L1, int32_t *L2) {
     for (int i=0;i<NN_SIZE_L2;i++) {
-        int32_t sum = nn->B1[i];
+        int32_t sum = nn->B1[i] * (int32_t)SCALE;
         for (int j=0;j<NN_SIZE_L1*2;j++) {
             sum += nn->W1[i * (NN_SIZE_L1 * 2) + j]  * L1[j];
         }
